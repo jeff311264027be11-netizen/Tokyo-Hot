@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tokyo Trip 2025</title>
+
+  <style>
+    :root {
+      --bg: #050712;
+      --bg-elevated: #101320;
+      --card: #151827;
+      --border: #252a3d;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.14);
+      --text-main: #e4e8f5;
+      --text-sub: #a0a4be;
+      --text-muted: #6d748a;
+      --danger: #ff757f;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-soft: 0 0 18px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #11162a 0, #050712 45%, #02030a 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text-main);
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 14px 18px 10px;
+      background: linear-gradient(135deg, rgba(31, 47, 90, 0.96), rgba(10, 15, 35, 0.98));
+      border-bottom: 1px solid rgba(139, 170, 255, 0.22);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+    }
+
+    .header-title {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-title span.accent {
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: none;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subtitle-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(130, 170, 255, 0.45);
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    /* Day tab strip */
+    .day-tabs {
+      padding: 10px 12px 8px;
+      background: rgba(5, 7, 18, 0.92);
+      border-bottom: 1px solid rgba(46, 54, 84, 0.8);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      position: sticky;
+      top: 64px;
+      z-index: 15;
+      backdrop-filter: blur(16px);
+    }
+
+    .day-tab-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .day-tab-scroll::-webkit-scrollbar {
+      height: 0;
+    }
+
+    .day-tab {
+      flex-shrink: 0;
+      min-width: 82px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(90, 110, 170, 0.75);
+      background: radial-gradient(circle at top left, rgba(122, 164, 255, 0.2), rgba(8, 10, 24, 0.95));
+      color: var(--text-sub);
+      font-size: 11px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.18s ease-out;
+      box-shadow: 0 0 0 rgba(79, 140, 255, 0);
+    }
+
+    .day-tab span.day-label {
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .day-tab span.day-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      max-width: 130px;
+    }
+
+    .day-tab.active {
+      border-color: rgba(137, 221, 255, 0.9);
+      background: radial-gradient(circle at top, rgba(137, 221, 255, 0.25), rgba(8, 16, 39, 0.98));
+      color: var(--text-main);
+      box-shadow: 0 0 16px rgba(79, 140, 255, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .day-tab.active span.day-desc {
+      color: #d7e0ff;
+    }
+
+    main {
+      flex: 1;
+      padding: 14px 14px 80px;
+    }
+
+    .day-header {
+      margin-bottom: 10px;
+    }
+
+    .day-header-title {
+      font-size: 17px;
+      font-weight: 600;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .day-header-title span.badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      color: var(--accent);
+      background: rgba(79, 140, 255, 0.14);
+      border: 1px solid rgba(79, 140, 255, 0.55);
+    }
+
+    .day-header-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .meta-row {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(70, 82, 125, 0.9);
+      background: rgba(9, 12, 30, 0.9);
+      color: var(--text-sub);
+    }
+
+    .meta-chip strong {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* event cards */
+    .event-card {
+      background: radial-gradient(circle at top left, rgba(79, 140, 255, 0.14), rgba(9, 12, 30, 0.98));
+      border-radius: var(--radius-lg);
+      padding: 12px 13px 11px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .event-timeline-dot {
+      position: absolute;
+      left: 8px;
+      top: 15px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(79, 140, 255, 0.8);
+    }
+
+    .event-time {
+      font-size: 12px;
+      color: var(--accent);
+      margin-left: 14px;
+      margin-bottom: 4px;
+    }
+
+    .event-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-left: 14px;
+      margin-bottom: 4px;
+    }
+
+    .event-title {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .event-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--text-sub);
+      border: 1px solid rgba(70, 82, 125, 0.8);
+      white-space: nowrap;
+    }
+
+    .event-location {
+      margin-left: 14px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .event-location a {
+      color: #89ddff;
+      text-decoration: none;
+    }
+
+    .event-notes {
+      margin-left: 14px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-main);
+      opacity: 0.88;
+    }
+
+    .event-links {
+      margin-left: 14px;
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .event-link-badge {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(86, 182, 194, 0.9);
+      background: rgba(13, 40, 46, 0.9);
+    }
+
+    .event-link-badge a {
+      color: #9cf1ff;
+      text-decoration: none;
+    }
+
+    .section-label {
+      margin-top: 16px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .section-label::before {
+      content: "";
+      display: inline-block;
+      width: 22px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(130, 170, 255, 0.3), transparent);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* bottom tab bar (預留未來可加其他頁) */
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      height: 56px;
+      background: rgba(6, 9, 22, 0.96);
+      border-top: 1px solid rgba(45, 52, 84, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    .tab-item {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      flex: 1;
+    }
+
+    .tab-item span {
+      display: block;
+    }
+
+    .tab-item.active {
+      color: var(--accent);
+    }
+
+    .tab-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      margin: 2px auto 0;
+      background: transparent;
+    }
+
+    .tab-item.active .tab-dot {
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(79, 140, 255, 0.9);
+    }
+  </style>
+</head>
+
+<body>
+<div class="app-shell">
+  <header>
+    <div class="header-title">
+      <div>Tokyo Trip 2025</div>
+      <span class="accent">12/27 → 1/1 · 池袋 Base</span>
+    </div>
+    <div class="subtitle">
+      <div class="subtitle-pill">深色 · 行程查看專用</div>
+      <div>滑上方 Day Tag 可切換每天行程</div>
+    </div>
+  </header>
+
+  <div class="day-tabs">
+    <div class="day-tab-scroll" id="dayTabs"></div>
+  </div>
+
+  <main>
+    <div id="dayContainer"></div>
+  </main>
+
+  <div class="tabbar">
+    <div class="tab-item active">
+      <span>行程</span>
+      <div class="tab-dot"></div>
+    </div>
+    <div class="tab-item">
+      <span>（預留）地圖</span>
+      <div class="tab-dot"></div>
+    </div>
+    <div class="tab-item">
+      <span>（預留）美食</span>
+      <div class="tab-dot"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ========= 你只要改這一段 tripDays，就能自動改整個畫面 =========
+  const tripDays = [
+    {
+      id: "day1",
+      dayLabel: "Day 1",
+      date: "12/27（六）",
+      title: "抵達東京 · 銀座逛街 · 池袋夜散步",
+      meta: [
+        "重點：池袋 Check-in、銀座逛街、池袋西口公園",
+        "住宿：Super Hotel 池袋站北口",
+      ],
+      tags: ["成田機場", "池袋 Base", "銀座", "購物"],
+      summary: "早班機抵達成田 → 進東京池袋 → 下午、晚上銀座 + 池袋逛街拍照。",
+      events: [
+        {
+          time: "06:40 – 10:40",
+          title: "桃園 TPE → 成田 NRT 航班",
+          type: "交通",
+          locationLabel: "成田機場",
+          locationUrl: "https://maps.app.goo.gl/4u7Y35P9Ctedu7XU6",
+          notes: "抵達成田後預留約 1.5 小時，可以在機場拍 short、熟悉環境。",
+          links: [
+            { label: "成田機場資訊", url: "https://www.narita-airport.jp/" }
+          ]
+        },
+        {
+          time: "10:40 – 13:30",
+          title: "成田 → 池袋（NEX / Skyliner）",
+          type: "交通攻略",
+          locationLabel: "成田機場 → 池袋站",
+          locationUrl: "https://maps.app.goo.gl/NAojC3tRAm8r6PDD6",
+          notes: "12:00 左右出發，建議事先預訂 NEX 或 Skyliner 座位。池袋站下車後步行約 450m（Exit 20b）。",
+          links: [
+            { label: "交通卡免費領取（IG）", url: "https://www.instagram.com/reel/DPLIl-xkReq/?igsh=a3N6Mmtub2FpOWY2" },
+            { label: "Skyliner 教學 1", url: "https://www.instagram.com/reel/DReR7zIkv4P/?igsh=MWx3NmlsaHB2OHZicQ==" },
+            { label: "Skyliner 教學 2", url: "https://www.instagram.com/reel/DM5Fj3yzL_a/?igsh=OThzeWl1MWo5NGhk" },
+            { label: "JR 櫻花吊飾（IG）", url: "https://www.instagram.com/reel/DPIfvorknYi/?igsh=MWpibmp4MjR6cDcxbg==" }
+          ]
+        },
+        {
+          time: "13:30 – 14:30",
+          title: "Check-in Super Hotel Ikebukuro-Eki Kitaguchi",
+          type: "住宿 / 休息",
+          locationLabel: "Super Hotel 池袋站北口",
+          locationUrl: "https://maps.app.goo.gl/rcp6LvU3bDR12nBp7",
+          notes: "放行李、稍作休息。飯店有早餐（6:30 開始）、大眾浴、晚間 mini bar、飲水機，附近有全家、AEON、LAWSON、唐吉、Sugi 藥局。",
+          links: [
+            { label: "Booking 連結", url: "https://www.booking.com/hotel/jp/super-hotel-inn-ikebukuroeki-kitaguchi.zh-tw.html" }
+          ]
+        },
+        {
+          time: "14:30 – 15:00",
+          title: "池袋 → 銀座（丸之內線）",
+          type: "交通",
+          locationLabel: "池袋站 → 銀座站 C4 / B5 出口",
+          locationUrl: "https://maps.app.goo.gl/z99bzLPsf88Mewpd9",
+          notes: "搭丸之內線約 17 分鐘，銀座站 C4 / B5 出口最接近三越 & 和光鐘樓。"
+        },
+        {
+          time: "15:00 – 18:00",
+          title: "銀座逛街區塊",
+          type: "逛街",
+          locationLabel: "銀座和光鐘樓 → 三越 → UNIQLO Ginza → 其他百貨",
+          locationUrl: "https://maps.app.goo.gl/fJtT6ped54r4bpN6A",
+          notes: "① 和光鐘樓拍照 5–10 分鐘\n② 三越百貨吃甜點/下午茶\n③ UNIQLO Ginza 旗艦店血拚\n④ Loft / Tokyu Plaza 若還有體力。",
+          links: [
+            { label: "和光鐘樓 Seiko House", url: "https://maps.app.goo.gl/z99bzLPsf88Mewpd9" },
+            { label: "UNIQLO Ginza", url: "https://maps.app.goo.gl/PzkiPF2X3m1USd6u9" }
+          ]
+        },
+        {
+          time: "18:00 – 20:00",
+          title: "銀座晚餐（和牛 / 壽司 / 鰻魚飯）",
+          type: "晚餐",
+          locationLabel: "銀座一帶餐廳",
+          locationUrl: "https://maps.app.goo.gl/fJtT6ped54r4bpN6A",
+          notes: "可選：\n1. 高橋屋 銀座鰻魚飯（可預約）\n2. 回転寿司 根室花まる 銀座店\n若銀座吃不到，也可改新宿燒肉（六歌仙）或旭旭苑午餐。",
+          links: [
+            { label: "高橋屋（鰻魚）", url: "https://takahashiya-ginza.com/" },
+            { label: "根室花まる 銀座店", url: "https://www.sushi-hanamaru.com/store/details/s12.html" }
+          ]
+        },
+        {
+          time: "20:00 – 20:30",
+          title: "銀座 → 池袋（丸之內線）",
+          type: "交通",
+          locationLabel: "銀座站 → 池袋站",
+          locationUrl: "https://maps.app.goo.gl/NAojC3tRAm8r6PDD6",
+          notes: "搭丸之內線返回池袋，約 30 分鐘內。"
+        },
+        {
+          time: "20:30 – 深夜",
+          title: "池袋西口公園 · 唐吉軻德 · 宵夜",
+          type: "夜逛",
+          locationLabel: "池袋西口公園周邊",
+          locationUrl: "https://maps.app.goo.gl/qgbGqXy581NMMJsV9",
+          notes: "可在西口公園拍照、逛唐吉軻德、看體力決定要不要去居酒屋或回飯店泡湯 + mini bar。"
+        }
+      ]
+    },
+    {
+      id: "day2",
+      dayLabel: "Day 2",
+      date: "12/28（日）",
+      title: "池袋周邊 · Sunshine City · 水族館 · 觀景台",
+      meta: [
+        "重點：Sunshine City / 陽光水族館 / 陽光 60 觀景台",
+      ],
+      tags: ["池袋", "Sunshine City", "水族館", "夜景 #1"],
+      summary: "睡飽一點，在池袋周邊悠閒逛一天，順便補眠、調整時差。",
+      events: [
+        {
+          time: "06:30 – 10:00",
+          title: "飯店早餐 + 補眠",
+          type: "休息",
+          locationLabel: "Super Hotel",
+          notes: "不趕行程，可以慢慢吃早餐，回房再睡一下補體力。"
+        },
+        {
+          time: "10:00 – 10:30",
+          title: "步行前往 Sunshine City",
+          type: "移動",
+          locationLabel: "池袋 → Sunshine City",
+          locationUrl: "https://maps.app.goo.gl/1G8R4Zy6Cot7cB8r8",
+          notes: "步行約 20–22 分鐘，沿途可感受池袋街景。"
+        },
+        {
+          time: "10:30 – 12:00",
+          title: "陽光水族館",
+          type: "景點",
+          locationLabel: "Sunshine Aquarium",
+          locationUrl: "https://maps.app.goo.gl/5d9t1v31F9t5MuWm8",
+          notes: "預計停留 1.5–2 小時，記得看天空泳池企鵝、海獅等。",
+        },
+        {
+          time: "12:00 – 13:30",
+          title: "Sunshine City 午餐",
+          type: "午餐",
+          locationLabel: "Sunshine City 餐廳樓層",
+          notes: "百貨內直接解決午餐，視心情選擇拉麵、咖哩或洋食。",
+        },
+        {
+          time: "13:30 – 16:30",
+          title: "Sunshine City 逛街 · 扭蛋",
+          type: "逛街",
+          locationLabel: "Sunshine City 內",
+          notes: "Sunshine City 很大，可慢慢逛：服飾、動漫、公仔、雜貨、全球最大扭蛋區。",
+        },
+        {
+          time: "16:30 – 18:30",
+          title: "陽光 60 觀景台",
+          type: "夜景/夕陽",
+          locationLabel: "Sky Circus Sunshine 60",
+          locationUrl: "https://maps.app.goo.gl/8F5Q8M9FTr4teYH38",
+          notes: "建議 16:30 後進去，卡夕陽 + 夜景，可看到東京鐵塔。"
+        },
+        {
+          time: "18:30 – 19:30",
+          title: "乙女路 · 東池袋公園一帶",
+          type: "散步",
+          locationLabel: "乙女路 · 東池袋公園",
+          notes: "宅宅聖地，可以隨意逛逛，拍拍照。"
+        },
+        {
+          time: "19:30 – 深夜",
+          title: "晚餐 / 宵夜：無敵家拉麵 or 其他",
+          type: "晚餐",
+          locationLabel: "無敵家拉麵（營業到 4 點）",
+          locationUrl: "https://maps.app.goo.gl/9M3huq1x7dBtJc2w9",
+          notes: "若排隊太長，可改其他拉麵或居酒屋；這天主要是輕鬆行程。"
+        }
+      ]
+    },
+    {
+      id: "day3",
+      dayLabel: "Day 3",
+      date: "12/29（一）",
+      title: "東京迪士尼樂園整日",
+      meta: [
+        "重點：迪士尼一日遊",
+      ],
+      tags: ["Disney", "樂園", "一整天"],
+      summary: "全天交給迪士尼，好好玩不用安排其他行程。",
+      events: [
+        {
+          time: "07:00 – 09:00",
+          title: "池袋 → 舞濱 → 東京迪士尼",
+          type: "交通",
+          locationLabel: "池袋 → 東京 → 舞濱 → Disney",
+          notes: "路線：池袋（JR 山手線）→ 東京站 → 京葉線 → 舞濱 → 單軌電車到園區。也可考慮 Uber（單趟約 12000 日圓以上）。"
+        },
+        {
+          time: "09:00 – 20:30",
+          title: "迪士尼樂園一整天",
+          type: "樂園",
+          locationLabel: "Tokyo Disneyland",
+          locationUrl: "https://maps.app.goo.gl/4p3PimnhQGzfT2yP7",
+          notes: "建議早到。中午可以用官方 App 預約餐廳。視當天情況調整遊樂設施順序。"
+        },
+        {
+          time: "20:30 – 21:30",
+          title: "燈光秀 / 煙火",
+          type: "表演",
+          locationLabel: "園區內",
+          notes: "建議提前約 1 小時卡位看燈光秀與煙火。"
+        },
+        {
+          time: "21:30 – 22:30",
+          title: "返回池袋飯店",
+          type: "交通",
+          locationLabel: "舞濱 → 池袋",
+          notes: "看體力決定是搭電車回去或考慮其他交通方式。回飯店直接休息。"
+        }
+      ]
+    },
+    {
+      id: "day4",
+      dayLabel: "Day 4",
+      date: "12/30（二）",
+      title: "明治神宮 · 須賀神社 · 吉祥寺 · 吉卜力美術館",
+      meta: [
+        "重點：神社、吉祥寺商店街、吉卜力美術館",
+      ],
+      tags: ["明治神宮", "你的名字", "吉祥寺", "吉卜力"],
+      summary: "從原宿、明治神宮開始，接著朝聖《你的名字》須賀神社，下午前往吉祥寺與吉卜力。",
+      events: [
+        {
+          time: "09:00 – 10:00",
+          title: "搭車到原宿 / 明治神宮前",
+          type: "交通",
+          locationLabel: "池袋 → 原宿",
+          notes: "視住處出發時間調整，搭 JR 或地鐵。"
+        },
+        {
+          time: "10:00 – 11:00",
+          title: "明治神宮參拜",
+          type: "神社",
+          locationLabel: "明治神宮",
+          locationUrl: "https://maps.app.goo.gl/HBpZ7QoHN8DsGpZL9",
+          notes: "清幽路線，慢慢走、拍照。"
+        },
+        {
+          time: "11:30 – 12:30",
+          title: "須賀神社《你的名字》階梯",
+          type: "景點",
+          locationLabel: "須賀神社（信濃町）",
+          locationUrl: "https://maps.app.goo.gl/nL4iHEt1gGQfDgCu7",
+          notes: "動畫《你的名字》取景地，可拍經典階梯角度。"
+        },
+        {
+          time: "12:30 – 14:00",
+          title: "吉祥寺附近午餐",
+          type: "午餐",
+          locationLabel: "吉祥寺一帶",
+          notes: "可提前查餐廳，或現場找順眼的店。"
+        },
+        {
+          time: "14:00 – 14:40",
+          title: "四谷 → 吉祥寺 電車移動",
+          type: "交通",
+          locationLabel: "四谷車站 → 吉祥寺",
+          notes: "中間可在車上小休息。"
+        },
+        {
+          time: "14:40 – 15:40",
+          title: "吉祥寺商店街散策",
+          type: "逛街",
+          locationLabel: "Sun Road / 鑽石街 / 中道通",
+          notes: "Sun Road 商店街、鑽石街、小吃很多，Satou 炸牛肉丸可以試試。"
+        },
+        {
+          time: "15:40 – 16:00",
+          title: "井之頭公園散步",
+          type: "散步",
+          locationLabel: "井之頭恩賜公園",
+          notes: "順路走去吉卜力美術館，邊散步邊拍照。"
+        },
+        {
+          time: "16:00 – 18:00",
+          title: "吉卜力美術館 & 草帽咖啡館",
+          type: "美術館",
+          locationLabel: "三鷹之森吉卜力美術館",
+          notes: "需事先預約門票。美術館開放約到 18:00，草帽咖啡館到 17:00。"
+        },
+        {
+          time: "18:00 之後",
+          title: "晚餐：孟宗竹炭燒肉 or Harmonica 橫丁",
+          type: "晚餐",
+          locationLabel: "吉祥寺一帶",
+          notes: "可考慮孟宗竹炭燒肉，或吉祥寺 Harmonica Yokocho 小酒場。"
+        }
+      ]
+    },
+    {
+      id: "day5",
+      dayLabel: "Day 5",
+      date: "12/31（三）",
+      title: "中目黑 · 澀谷 · 宮下公園 · Shibuya Sky 跨年",
+      meta: [
+        "重點：中目黑、澀谷、宮下公園、多啦A夢雕像、Shibuya Sky 夜景",
+      ],
+      tags: ["中目黑", "澀谷", "宮下公園", "夜景 #2", "跨年"],
+      summary: "白天中目黑 / 澀谷逛街，晚上 Shibuya Sky 看夜景 + 跨年。",
+      events: [
+        {
+          time: "09:00 – 10:00",
+          title: "出發前往中目黑",
+          type: "交通",
+          locationLabel: "池袋 → 中目黑",
+          notes: "可搭副都心線 / 東橫線等，視實際路線為主。"
+        },
+        {
+          time: "10:00 – 12:00",
+          title: "中目黑星巴克 Reserve Roastery",
+          type: "咖啡",
+          locationLabel: "Starbucks Reserve Roastery Tokyo",
+          notes: "日本最大星巴克，適合慢慢拍照、喝咖啡、享受空間。"
+        },
+        {
+          time: "中午後",
+          title: "澀谷十字路口 & 忠犬八公像",
+          type: "經典景點",
+          locationLabel: "澀谷站前",
+          notes: "可參考文章攻略路線與拍攝點。",
+          links: [
+            { label: "澀谷十字路口攻略", url: "https://bobbyfun.tw/2024-01-07-2703/" }
+          ]
+        },
+        {
+          time: "下午",
+          title: "宮下公園 MIYASHITA PARK · 多啦A夢雕像",
+          type: "逛街 / 拍照",
+          locationLabel: "宮下公園",
+          notes: "複合式商場，上方公園 + 商店，很適合拍照與逛街。"
+        },
+        {
+          time: "傍晚 – 夜晚",
+          title: "唐吉軻德澀谷本店 / 其他逛街",
+          type: "逛街",
+          locationLabel: "唐吉軻德 澀谷本店",
+          notes: "補貨、買零食、藥妝都可以安排在這附近。"
+        },
+        {
+          time: "夜間（需預約）",
+          title: "Shibuya Sky 夜景 & 跨年",
+          type: "夜景",
+          locationLabel: "SHIBUYA SKY",
+          notes: "門票建議提早兩週預訂。視狀況決定要不要在澀谷跨年，或回飯店泡湯看跨年直播。"
+        }
+      ]
+    },
+    {
+      id: "day6",
+      dayLabel: "Day 6",
+      date: "1/1（四）",
+      title: "池袋周邊 · 東京車站 · 皇居外苑 · 銀座 · 回程",
+      meta: [
+        "重點：東京站、皇居外苑、銀座最後逛街、池袋買伴手禮",
+      ],
+      tags: ["東京站", "皇居外苑", "銀座", "池袋", "回程"],
+      summary: "依照回程班機時間微調，安排東京站 / 皇居 / 銀座與池袋採買。",
+      events: [
+        {
+          time: "上午",
+          title: "池袋附近輕鬆逛 / 整理行李",
+          type: "自由活動",
+          locationLabel: "池袋一帶",
+          notes: "看班機時間調整，可在附近走走或先整理行李、確認戰利品。"
+        },
+        {
+          time: "視時間",
+          title: "東京車站散策",
+          type: "景點",
+          locationLabel: "Tokyo Station",
+          notes: "可逛拉麵街、Tokyo Character Street，拍紅磚車站建築。"
+        },
+        {
+          time: "接著",
+          title: "皇居外苑散步拍照",
+          type: "散步",
+          locationLabel: "皇居外苑",
+          notes: "走走看看、拍照，感受皇居附近氣氛。"
+        },
+        {
+          time: "中午 – 下午",
+          title: "銀座最後採買",
+          type: "逛街",
+          locationLabel: "銀座",
+          notes: "UNIQLO 銀座旗艦店 / 三越 / 其他店補買。"
+        },
+        {
+          time: "傍晚前",
+          title: "回池袋買伴手禮 & 藥妝",
+          type: "購物",
+          locationLabel: "池袋",
+          notes: "在唐吉 / 藥妝店買一輪伴手禮，最後確認行李重量。"
+        },
+        {
+          time: "22:05 – 01:25（+1）",
+          title: "成田 NRT → 桃園 TPE 回程",
+          type: "返家",
+          locationLabel: "成田機場 → 桃園機場",
+          notes: "建議預留足夠時間到機場，視當天交通與行李狀況決定出發時間。抵達台灣建議先預約好計程車或交通方式回家。"
+        }
+      ]
+    }
+  ];
+  // ========= 你主要只要改上面這段就好 =========
+
+  const dayTabsEl = document.getElementById("dayTabs");
+  const dayContainerEl = document.getElementById("dayContainer");
+
+  function renderTabs(activeIndex = 0) {
+    dayTabsEl.innerHTML = "";
+    tripDays.forEach((day, idx) => {
+      const tab = document.createElement("button");
+      tab.className = "day-tab" + (idx === activeIndex ? " active" : "");
+      tab.dataset.index = idx;
+
+      const label = document.createElement("span");
+      label.className = "day-label";
+      label.textContent = `${day.dayLabel}`;
+
+      const desc = document.createElement("span");
+      desc.className = "day-desc";
+      desc.textContent = `${day.date} · ${day.title}`;
+
+      tab.appendChild(label);
+      tab.appendChild(desc);
+
+      tab.addEventListener("click", () => {
+        setActiveDay(idx);
+      });
+
+      dayTabsEl.appendChild(tab);
+    });
+  }
+
+  function setActiveDay(index) {
+    const tabs = document.querySelectorAll(".day-tab");
+    tabs.forEach((tab, i) => {
+      if (i === index) {
+        tab.classList.add("active");
+      } else {
+        tab.classList.remove("active");
+      }
+    });
+    renderDay(index);
+  }
+
+  function renderDay(index) {
+    const day = tripDays[index];
+    dayContainerEl.innerHTML = "";
+
+    const headerDiv = document.createElement("div");
+    headerDiv.className = "day-header";
+
+    const titleRow = document.createElement("div");
+    titleRow.className = "day-header-title";
+
+    const titleText = document.createElement("div");
+    titleText.textContent = `${day.date} ${day.title}`;
+
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = day.dayLabel;
+
+    titleRow.appendChild(titleText);
+    titleRow.appendChild(badge);
+
+    const sub = document.createElement("div");
+    sub.className = "day-header-sub";
+    sub.textContent = day.summary || "";
+
+    const metaRow = document.createElement("div");
+    metaRow.className = "meta-row";
+    (day.meta || []).forEach(m => {
+      const chip = document.createElement("div");
+      chip.className = "meta-chip";
+      chip.textContent = m;
+      metaRow.appendChild(chip);
+    });
+
+    const tagRow = document.createElement("div");
+    tagRow.className = "meta-row";
+    (day.tags || []).forEach(tag => {
+      const chip = document.createElement("div");
+      chip.className = "meta-chip";
+      chip.innerHTML = `<strong>#</strong> ${tag}`;
+      tagRow.appendChild(chip);
+    });
+
+    headerDiv.appendChild(titleRow);
+    headerDiv.appendChild(sub);
+    if (day.meta?.length) headerDiv.appendChild(metaRow);
+    if (day.tags?.length) headerDiv.appendChild(tagRow);
+
+    dayContainerEl.appendChild(headerDiv);
+
+    const label = document.createElement("div");
+    label.className = "section-label";
+    label.textContent = "Day Timeline";
+    dayContainerEl.appendChild(label);
+
+    (day.events || []).forEach(ev => {
+      const card = document.createElement("div");
+      card.className = "event-card";
+
+      const dot = document.createElement("div");
+      dot.className = "event-timeline-dot";
+      card.appendChild(dot);
+
+      const time = document.createElement("div");
+      time.className = "event-time";
+      time.textContent = ev.time || "";
+      card.appendChild(time);
+
+      const titleRow = document.createElement("div");
+      titleRow.className = "event-title-row";
+
+      const title = document.createElement("div");
+      title.className = "event-title";
+      title.textContent = ev.title || "";
+
+      titleRow.appendChild(title);
+
+      if (ev.type) {
+        const tag = document.createElement("div");
+        tag.className = "event-tag";
+        tag.textContent = ev.type;
+        titleRow.appendChild(tag);
+      }
+
+      card.appendChild(titleRow);
+
+      if (ev.locationLabel || ev.locationUrl) {
+        const loc = document.createElement("div");
+        loc.className = "event-location";
+        if (ev.locationUrl) {
+          loc.innerHTML = `${ev.locationLabel || "查看地點"} · <a href="${ev.locationUrl}" target="_blank" rel="noopener noreferrer">在地圖中開啟</a>`;
+        } else {
+          loc.textContent = ev.locationLabel;
+        }
+        card.appendChild(loc);
+      }
+
+      if (ev.notes) {
+        const notes = document.createElement("div");
+        notes.className = "event-notes";
+        notes.innerText = ev.notes; // 用 innerText 保留換行
+        card.appendChild(notes);
+      }
+
+      if (ev.links?.length) {
+        const linksDiv = document.createElement("div");
+        linksDiv.className = "event-links";
+        ev.links.forEach(link => {
+          const badge = document.createElement("div");
+          badge.className = "event-link-badge";
+          badge.innerHTML = `<a href="${link.url}" target="_blank" rel="noopener noreferrer">${link.label}</a>`;
+          linksDiv.appendChild(badge);
+        });
+        card.appendChild(linksDiv);
+      }
+
+      dayContainerEl.appendChild(card);
+    });
+
+    const hint = document.createElement("div");
+    hint.className = "hint";
+    hint.textContent = "提示：之後如果你想調整行程，只要修改上方 JavaScript 裡的 tripDays 資料即可。";
+    dayContainerEl.appendChild(hint);
+  }
+
+  // 初始 render
+  renderTabs(0);
+  renderDay(0);
+</script>
+</body>
+</html>
